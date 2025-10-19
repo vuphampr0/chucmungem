@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Hello, World!</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+      <h1 class="title">Hello World! </h1>
+      <p id="currentTime"></p>
+      <script src="script.js"></script>
+  </body>
+</html<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng 20/10 - Vy</title>
+    <style>
+        /* CSS cho toàn trang và hiệu ứng nền */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000; /* Nền đen */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Canvas để vẽ hiệu ứng trái tim */
+        #heartCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* CSS cho lời chúc */
+        #message {
+            position: absolute;
+            color: #ffcccc; /* Màu chữ hồng nhạt */
+            font-family: 'Arial', sans-serif;
+            font-size: 3em; /* Kích thước chữ lớn */
+            text-align: center;
+            text-shadow: 0 0 10px #ff3366, 0 0 20px #ff3366; /* Hiệu ứng phát sáng */
+            animation: fadeIn 3s ease-in-out forwards;
+            opacity: 0; /* Bắt đầu ẩn */
+            z-index: 10;
+        }
+
+        /* Hiệu ứng chuyển động (Animation) */
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="heartCanvas"></canvas>
+    <div id="message">Chúc Vy 20/10 vui vẻ</div>
+
+    <script>
+        // Lấy canvas và context
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Thiết lập kích thước canvas
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Cập nhật lại kích thước khi cửa sổ thay đổi
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Định nghĩa lớp hạt (Particle)
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.radius = Math.random() * 1.5 + 0.5; // Kích thước ngẫu nhiên
+                this.color = color;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 0.5,
+                    y: (Math.random() - 0.5) * 0.5
+                };
+                this.alpha = 1;
+                this.friction = 0.99; // Lực ma sát để làm chậm hạt
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 5;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            update() {
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.005; // Làm hạt mờ dần
+                this.draw();
+            }
+        }
+
+        let particles = [];
+        const heartColor = 'rgba(255, 51, 102, 0.8)'; // Màu hồng đỏ
+
+        // Hàm tạo hình trái tim bằng các hạt
+        function createHeartParticles() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const scale = Math.min(canvas.width, canvas.height) * 0.15; // Kích thước trái tim
+
+            // Công thức trái tim (Cardioid)
+            for (let t = 0; t < 2 * Math.PI; t += 0.01) {
+                // Công thức tham số cho hình trái tim
+                const r = scale * (1 - Math.sin(t));
+                const x = centerX + r * Math.cos(t);
+                const y = centerY - r * Math.sin(t) - scale * 0.8; // Dịch chuyển lên một chút
+
+                // Tạo hạt tại vị trí
+                if (Math.random() < 0.2) { // Giảm số lượng hạt để trái tim không quá đặc
+                    particles.push(new Particle(x, y, heartColor));
+                }
+            }
+        }
+
+        // Khởi tạo trái tim ban đầu
+        createHeartParticles();
+
+        // Vòng lặp chính để animation
+        function animate() {
+            requestAnimationFrame(animate);
+            // Làm mờ nền từ từ để tạo hiệu ứng vệt sáng
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Cập nhật và vẽ các hạt
+            particles.forEach((particle, index) => {
+                if (particle.alpha > 0) {
+                    particle.update();
+                } else {
+                    particles.splice(index, 1); // Xóa hạt đã mờ hoàn toàn
+                }
+            });
+
+            // Thêm hạt mới theo thời gian để duy trì hình trái tim
+            if (particles.length < 500) { // Giới hạn số lượng hạt
+                 createHeartParticles();
+            }
+        }
+
+        animate();
+    </script>
+
+</body>
+</html>
